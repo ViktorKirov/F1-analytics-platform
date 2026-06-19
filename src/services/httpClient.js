@@ -12,7 +12,7 @@ class HttpError extends Error {
 }
 
 /* Rate limiting */
-const MIN_REQUEST_INTERVAL_MS = 350; // OpenF1 3 req/s cap
+const MIN_REQUEST_INTERVAL_MS = 400; // stay under OpenF1's 3 req/s (shared Render IP)
 let lastSlotAt = 0;
 let slotChain = Promise.resolve();
 
@@ -27,7 +27,7 @@ function acquireSlot() {
   return slotChain;
 }
 
-async function getJson(url, { timeout = 10000, retriesOn429 = 1 } = {}) {
+async function getJson(url, { timeout = 10000, retriesOn429 = 4 } = {}) {
   await acquireSlot();
 
   const controller = new AbortController();
@@ -41,16 +41,18 @@ async function getJson(url, { timeout = 10000, retriesOn429 = 1 } = {}) {
     });
 
     if (response.status === 429 && retriesOn429 > 0) {
-      logger.warn(`Rate limited (429) on ${url}; retrying shortly...`);
+      const attempt = 5 - retriesOn429;
+      const backoffMs = Math.min(1000 * (2 ** attempt), 8000);
+      logger.warn(`Rate limited (429) on ${url}; retry in ${backoffMs}ms (${retriesOn429} left)`);
       clearTimeout(timer);
-      await sleep(1000);
+      await sleep(backoffMs);
       return getJson(url, { timeout, retriesOn429: retriesOn429 - 1 });
     }
 
     if (!response.ok) {
       throw new HttpError(
         `Upstream request failed with status ${response.status}`,
-        response.status,
+        response.status >= 500 ? 502 : response.status,
         { url }
       );
     }

@@ -6,8 +6,8 @@ const logger = require('./src/utils/logger');
 
 const app = createApp();
 
-const server = app.listen(config.port, () => {
-  logger.info(`F1 Analytics Platform running at http://localhost:${config.port} (${config.env})`);
+const server = app.listen(config.port, '0.0.0.0', () => {
+  logger.info(`F1 Analytics Platform listening on port ${config.port} (${config.env})`);
 });
 
 process.on('unhandledRejection', (reason) => {
