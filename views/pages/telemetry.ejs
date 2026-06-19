@@ -1,0 +1,234 @@
+<%- include('../partials/page-hero', {
+  heroWidthClass: 'f1-telemetry-center',
+  eyebrow: `${year} Season`,
+  titleHtml: 'Telemetry <span class="f1-brand-accent">Center</span>',
+  lead: 'Fastest-lap speed, throttle, brake, and sector analysis per driver.',
+}) %>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <div class="f1-telemetry-center">
+
+    
+    <div class="f1-card mb-4">
+      <div class="f1-card-header">
+        <h2 class="f1-card-title mb-0">Analyse a Lap</h2>
+        <p class="f1-card-subtitle mb-0">Choose a race weekend, session and driver to load the fastest lap telemetry</p>
+      </div>
+      <div class="f1-card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="weekendSelect" class="form-label f1-telemetry-label">Race Weekend</label>
+            <% if (weekends.length === 0) { %>
+              <p class="text-secondary mb-0 small">No completed race weekends found for <%= year %>.</p>
+            <% } else { %>
+              <select
+                id="weekendSelect"
+                class="f1-session-select w-100"
+                aria-label="Select race weekend"
+              >
+                <option value="">— Select a weekend —</option>
+                <% weekends.forEach(function (w) { %>
+                  <option value="<%= w.meetingKey %>">
+                    <% if (w.round != null) { %>R<%= w.round %> — <% } %><%= w.meetingName %><% if (w.countryName) { %> (<%= w.countryName %>)<% } %>
+                  </option>
+                <% }); %>
+              </select>
+            <% } %>
+          </div>
+
+          <div class="col-12 col-md-4" id="sessionSection" hidden>
+            <label for="sessionSelect" class="form-label f1-telemetry-label">Session</label>
+            <select
+              id="sessionSelect"
+              class="f1-session-select w-100"
+              aria-label="Select session"
+            >
+              <option value="">— Select a session —</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-4" id="driverSection" hidden>
+            <label for="driverSelect" class="form-label f1-telemetry-label">Driver</label>
+            <div id="driverLoading" hidden>
+              <div class="d-flex align-items-center gap-2 text-secondary small">
+                <div class="spinner-border spinner-border-sm f1-spinner" role="status">
+                  <span class="visually-hidden">Loading drivers&hellip;</span>
+                </div>
+                Loading drivers&hellip;
+              </div>
+            </div>
+            <div id="driverError" class="text-danger small" hidden></div>
+            <select
+              id="driverSelect"
+              class="f1-session-select w-100"
+              aria-label="Select driver"
+              hidden
+            >
+              <option value="">— Select a driver —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="telemetryPrompt" class="f1-state f1-telemetry-state" style="min-height: 28vh;">
+      <div class="f1-state-icon" aria-hidden="true">&#9654;</div>
+      <h3 class="mt-3 mb-1 fs-5">Ready to analyse</h3>
+      <p class="text-secondary mb-0">Select a race weekend, session and driver above to load telemetry data.</p>
+    </div>
+
+    
+    <div id="telemetryLoading" class="f1-state f1-telemetry-state" style="min-height: 28vh;" hidden>
+      <div class="spinner-border f1-spinner" role="status">
+        <span class="visually-hidden">Loading telemetry&hellip;</span>
+      </div>
+      <p class="mt-3 text-secondary mb-0">Fetching telemetry from OpenF1&hellip;</p>
+    </div>
+
+    
+    <div id="telemetryError" class="f1-state f1-telemetry-state" style="min-height: 28vh;" hidden>
+      <div class="f1-state-icon f1-state-icon--error" aria-hidden="true">!</div>
+      <h3 class="mt-3 mb-1 fs-5">Could not load telemetry</h3>
+      <p id="telemetryErrorMsg" class="text-secondary mb-3 small"></p>
+      <button id="telemetryRetry" class="btn btn-f1-outline btn-sm">Retry</button>
+    </div>
+
+    
+    <div id="telemetryData" hidden>
+
+      
+      <p id="telemetryContext" class="f1-telemetry-context text-secondary mb-4"></p>
+
+      
+      <section aria-label="Lap insights" class="mb-4">
+        <h2 class="f1-section-title mb-3">Lap Insights</h2>
+        <div class="f1-card">
+          <div class="f1-card-body">
+            <div class="row g-3 f1-insights-grid">
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--red">
+                  <span class="f1-insight-label">Fastest Lap</span>
+                  <span class="f1-insight-value" id="insightLapTime">—</span>
+                  <span class="f1-insight-hint" id="insightLapNumber"></span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--cyan">
+                  <span class="f1-insight-label">Average Speed</span>
+                  <span class="f1-insight-value" id="insightAvgSpeed">—</span>
+                  <span class="f1-insight-hint">km/h</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--red">
+                  <span class="f1-insight-label">Top Speed</span>
+                  <span class="f1-insight-value" id="insightTopSpeed">—</span>
+                  <span class="f1-insight-hint">km/h</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--green">
+                  <span class="f1-insight-label">Full Throttle</span>
+                  <span class="f1-insight-value" id="insightThrottle">—</span>
+                  <span class="f1-insight-hint">of lap samples</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--amber">
+                  <span class="f1-insight-label">Max Gear</span>
+                  <span class="f1-insight-value" id="insightMaxGear">—</span>
+                  <span class="f1-insight-hint">highest selected</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="f1-insight-item f1-insight-item--red">
+                  <span class="f1-insight-label">Braking Zones</span>
+                  <span class="f1-insight-value" id="insightBrakingZones">—</span>
+                  <span class="f1-insight-hint">estimated from brake input</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section aria-label="Sector analysis" class="mb-4">
+        <div class="f1-card">
+          <div class="f1-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h2 class="f1-card-title mb-0">Sector Analysis</h2>
+              <p class="f1-card-subtitle mb-0">Time breakdown of the fastest lap</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="f1-pill" id="sectorLapBadge"></span>
+              <span class="f1-sector-lap-time" id="sectorLapTime" aria-label="Total lap time"></span>
+            </div>
+          </div>
+          <div class="f1-card-body">
+            <p id="sectorUnavailable" class="f1-sector-unavailable text-secondary small mb-2" hidden>
+              Sector data unavailable for this lap.
+            </p>
+            <div class="f1-sector-strip" id="sectorStrip" role="img" aria-label="Sector time breakdown">
+              <div class="f1-sector-col f1-sector-col--s1" id="sectorCol1">
+                <span class="f1-sector-label">Sector 1</span>
+                <span class="f1-sector-time" id="sectorTime1">—</span>
+                <span class="f1-sector-pct" id="sectorPct1"></span>
+              </div>
+              <div class="f1-sector-col f1-sector-col--s2" id="sectorCol2">
+                <span class="f1-sector-label">Sector 2</span>
+                <span class="f1-sector-time" id="sectorTime2">—</span>
+                <span class="f1-sector-pct" id="sectorPct2"></span>
+              </div>
+              <div class="f1-sector-col f1-sector-col--s3" id="sectorCol3">
+                <span class="f1-sector-label">Sector 3</span>
+                <span class="f1-sector-time" id="sectorTime3">—</span>
+                <span class="f1-sector-pct" id="sectorPct3"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section aria-label="Speed trace" class="mb-4">
+        <div class="f1-card">
+          <div class="f1-card-header">
+            <div>
+              <h2 class="f1-card-title mb-0">Speed Trace</h2>
+              <p class="f1-card-subtitle mb-0" id="speedChartSub">Speed across the fastest lap</p>
+            </div>
+          </div>
+          <div class="f1-card-body">
+            <div class="f1-chart-wrap f1-chart-wrap--tall">
+              <canvas id="speedChart" role="img" aria-label="Speed trace chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section aria-label="Throttle and brake inputs" class="mb-4">
+        <div class="f1-card">
+          <div class="f1-card-header">
+            <h2 class="f1-card-title mb-0">Throttle &amp; Brake</h2>
+            <p class="f1-card-subtitle mb-0">Pedal inputs across the fastest lap (0–100 %)</p>
+          </div>
+          <div class="f1-card-body">
+            <div class="f1-chart-wrap f1-chart-wrap--tall">
+              <canvas id="throttleBrakeChart" role="img" aria-label="Throttle and brake chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  window.F1_TELEMETRY = <%- JSON.stringify({ weekends: weekends }) %>;
+</script>
+<script src="/js/pages/telemetry.js"></script>

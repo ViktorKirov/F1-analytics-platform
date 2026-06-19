@@ -1,0 +1,345 @@
+<%- include('../partials/page-hero', {
+  eyebrow: `${year} Season`,
+  titleHtml: 'Dashboard',
+  lead: 'Season overview, championship snapshots, and the next race weekend.',
+}) %>
+
+<div class="f1-dashboard">
+  <div class="container-fluid px-3 px-lg-4 pb-4 pt-1">
+    <div class="f1-dashboard-center">
+
+    
+    <section aria-label="Race weekend overview" class="f1-dashboard-races mb-2 mb-lg-3">
+      <div class="row g-3 g-lg-4">
+
+        
+        <div class="col-12 col-lg-6">
+          <div class="f1-card f1-dashboard-race-card f1-dashboard-next-race h-100">
+            <div class="f1-card-header f1-dashboard-race-header">
+              <span class="f1-dashboard-race-eyebrow">Next Grand Prix Weekend</span>
+              <% if (nextRace) { %>
+                <h2 class="f1-card-title mb-0 mt-1">
+                  <a href="/race/<%= nextRace.meetingKey %>" class="f1-link text-decoration-none">
+                    <%= nextRace.meetingName %>
+                  </a>
+                </h2>
+                <p class="f1-card-subtitle mb-0">Round <%= nextRace.round %></p>
+                <div class="f1-dashboard-event-meta">
+                  <% if (nextRace.circuitName) { %>
+                    <div class="f1-dashboard-event-meta-item">
+                      <span class="f1-dashboard-event-meta-icon f1-dashboard-event-meta-icon--circuit" aria-hidden="true"></span>
+                      <div>
+                        <span class="f1-dashboard-event-meta-label">Circuit</span>
+                        <span class="f1-dashboard-event-meta-value"><%= nextRace.circuitName %></span>
+                      </div>
+                    </div>
+                  <% } %>
+                  <% if (nextRace.locationLabel) { %>
+                    <div class="f1-dashboard-event-meta-item">
+                      <span class="f1-dashboard-event-meta-icon f1-dashboard-event-meta-icon--location" aria-hidden="true"></span>
+                      <div>
+                        <span class="f1-dashboard-event-meta-label">Location</span>
+                        <span class="f1-dashboard-event-meta-value"><%= nextRace.locationLabel %></span>
+                      </div>
+                    </div>
+                  <% } %>
+                  <% if (nextRace.dateRangeLabel) { %>
+                    <div class="f1-dashboard-event-meta-item">
+                      <span class="f1-dashboard-event-meta-icon f1-dashboard-event-meta-icon--date" aria-hidden="true"></span>
+                      <div>
+                        <span class="f1-dashboard-event-meta-label">Weekend</span>
+                        <span class="f1-dashboard-event-meta-value"><%= nextRace.dateRangeLabel %></span>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <h2 class="f1-card-title mb-0 mt-1">No upcoming race</h2>
+              <% } %>
+            </div>
+
+            <% if (nextRace) { %>
+              <div class="f1-card-body">
+                <div class="f1-dashboard-card-split f1-dashboard-card-split--next">
+                  <div class="f1-dashboard-card-col">
+                    <% if (nextRace.weekendSchedule && nextRace.weekendSchedule.length) { %>
+                      <span class="f1-dashboard-col-label f1-dashboard-col-label--primary">Weekend Schedule</span>
+                      <ul class="f1-dashboard-schedule-list f1-dashboard-schedule-list--primary" aria-label="Weekend schedule">
+                        <% nextRace.weekendSchedule.forEach(function(slot) { %>
+                          <li class="f1-dashboard-schedule-row<%= slot.label === 'Race' ? ' f1-dashboard-schedule-row--race' : '' %>">
+                            <span class="f1-dashboard-schedule-label"><%= slot.shortLabel || slot.label %></span>
+                            <span class="f1-dashboard-schedule-time">
+                              <%= slot.compactTimeLabel || slot.timeLabel || 'TBC' %>
+                            </span>
+                          </li>
+                        <% }); %>
+                      </ul>
+                    <% } %>
+                  </div>
+
+                  <div class="f1-dashboard-card-col f1-dashboard-card-col--event">
+                    <span class="f1-dashboard-col-label f1-dashboard-col-label--primary f1-dashboard-col-label--spacer" aria-hidden="true">Weekend Schedule</span>
+                    <div class="f1-dashboard-event-stack">
+                    <% if (nextRace.countdownTarget) { %>
+                      <div class="f1-dashboard-countdown-box f1-dashboard-countdown-box--inline">
+                        <span class="f1-dashboard-countdown-label">Race starts in</span>
+                        <div
+                          id="raceCountdown"
+                          class="f1-dashboard-countdown"
+                          data-target="<%= nextRace.countdownTarget %>"
+                          aria-live="polite"
+                        >&mdash;</div>
+                        <% if (nextRace.raceStartLabel) { %>
+                          <span class="f1-dashboard-race-start"><%= nextRace.raceStartLabel %></span>
+                        <% } %>
+                      </div>
+                    <% } %>
+                    <div class="f1-dashboard-event-actions">
+                      <a href="/race/<%= nextRace.meetingKey %>" class="f1-dashboard-card-link">Weekend details &rarr;</a>
+                      <a href="/calendar" class="f1-dashboard-card-link">Full calendar &rarr;</a>
+                    </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="f1-card-body pt-0 text-secondary small">
+                No upcoming race weekends found for the <%= year %> season.
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        
+        <div class="col-12 col-lg-6">
+          <div class="f1-card f1-dashboard-race-card f1-dashboard-last-race h-100">
+            <div class="f1-card-header f1-dashboard-race-header d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <span class="f1-dashboard-race-eyebrow">Last Grand Prix Weekend</span>
+                <% if (lastRace) { %>
+                  <h2 class="f1-card-title mb-0 mt-1">
+                    <a href="/race/<%= lastRace.meetingKey %>" class="f1-link text-decoration-none">
+                      <%= lastRace.meetingName %>
+                    </a>
+                  </h2>
+                  <p class="f1-card-subtitle mb-0">
+                    Round <%= lastRace.round %><% if (lastRace.countryName) { %> &middot; <%= lastRace.countryName %><% } %>
+                  </p>
+                <% } else { %>
+                  <h2 class="f1-card-title mb-0 mt-1">No results yet</h2>
+                <% } %>
+              </div>
+              <% if (lastRace) { %>
+                <a href="/race/<%= lastRace.meetingKey %>" class="f1-dashboard-card-link flex-shrink-0">Results &rarr;</a>
+              <% } %>
+            </div>
+
+            <% if (lastRace) { %>
+              <div class="f1-card-body">
+                <div class="f1-dashboard-card-split f1-dashboard-card-split--last">
+                  <div class="f1-dashboard-card-col">
+                    <div class="f1-dashboard-podium-block">
+                      <span class="f1-dashboard-col-label f1-dashboard-col-label--primary">Podium</span>
+                      <ol class="f1-dashboard-podium-list">
+                      <% [
+                        { pos: 1, driver: lastRace.winner },
+                        { pos: 2, driver: lastRace.p2 },
+                        { pos: 3, driver: lastRace.p3 },
+                      ].forEach(function(entry) { %>
+                        <li
+                          class="f1-dashboard-podium-row"
+                          style="--team-colour: <%= entry.driver ? entry.driver.teamColour : 'var(--f1-border)' %>"
+                        >
+                          <span class="f1-dashboard-podium-pos <%= entry.pos === 1 ? 'f1-pos--first' : (entry.pos === 2 ? 'f1-pos--second' : 'f1-pos--third') %>">
+                            <%= entry.pos %>
+                          </span>
+                          <% if (entry.driver) { %>
+                            <div class="f1-dashboard-podium-info">
+                              <div class="f1-dashboard-podium-topline">
+                                <span class="f1-dashboard-podium-code"><%= entry.driver.nameAcronym || entry.driver.fullName %></span>
+                                <% if (entry.driver.racePoints != null) { %>
+                                  <span class="f1-dashboard-podium-pts">+<%= entry.driver.racePoints %> pts</span>
+                                <% } %>
+                              </div>
+                              <span class="f1-dashboard-podium-name"><%= entry.driver.fullName %></span>
+                              <span class="f1-dashboard-podium-team"><%= entry.driver.teamName %></span>
+                            </div>
+                          <% } else { %>
+                            <span class="text-secondary small">Not classified</span>
+                          <% } %>
+                        </li>
+                      <% }); %>
+                    </ol>
+                    </div>
+                  </div>
+
+                  <div class="f1-dashboard-card-col f1-dashboard-card-col--summary">
+                    <div class="f1-dashboard-summary-block">
+                      <span class="f1-dashboard-col-label f1-dashboard-col-label--section">Race Summary</span>
+                      <ul class="f1-dashboard-kv-list f1-dashboard-kv-list--bare">
+                        <% if (lastRace.poleSitter) { %>
+                          <li class="f1-dashboard-kv-row">
+                            <span class="f1-dashboard-kv-label">Pole Position</span>
+                            <span class="f1-dashboard-kv-value">
+                              <%= lastRace.poleSitter.nameAcronym || lastRace.poleSitter.fullName %>
+                            </span>
+                          </li>
+                        <% } %>
+                        <li class="f1-dashboard-kv-row">
+                          <span class="f1-dashboard-kv-label">Fastest Lap</span>
+                          <% if (lastRace.fastestLap) { %>
+                            <span class="f1-dashboard-kv-value">
+                              <%= lastRace.fastestLap.nameAcronym || lastRace.fastestLap.fullName %><% if (lastRace.fastestLap.lapTimeLabel) { %> <%= lastRace.fastestLap.lapTimeLabel %><% } %>
+                            </span>
+                          <% } else { %>
+                            <a href="/race/<%= lastRace.meetingKey %>" class="f1-dashboard-metric-link f1-dashboard-kv-value">View &rarr;</a>
+                          <% } %>
+                        </li>
+                        <% if (lastRace.winningMarginLabel) { %>
+                          <li class="f1-dashboard-kv-row">
+                            <span class="f1-dashboard-kv-label">Winning Margin</span>
+                            <span class="f1-dashboard-kv-value"><%= lastRace.winningMarginLabel %></span>
+                          </li>
+                        <% } %>
+                        <% if (lastRace.raceLaps) { %>
+                          <li class="f1-dashboard-kv-row">
+                            <span class="f1-dashboard-kv-label">Race Laps</span>
+                            <span class="f1-dashboard-kv-value"><%= lastRace.raceLaps %></span>
+                          </li>
+                        <% } %>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="f1-card-body pt-0 text-secondary small">
+                No completed races yet this season.
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    
+    <section aria-label="Championship snapshot" class="f1-dashboard-standings-section">
+      <div class="row g-3 g-lg-4">
+
+        
+        <div class="col-12 col-lg-6">
+          <div class="f1-card f1-dashboard-snapshot-card h-100">
+            <div class="f1-card-header d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <h2 class="f1-card-title mb-0">Drivers&rsquo; Championship</h2>
+                <p class="f1-card-subtitle mb-0 mt-1">Top 5</p>
+              </div>
+              <a href="/standings" class="f1-dashboard-card-link">Full standings &rarr;</a>
+            </div>
+            <% if (driverStandingsTop5.length === 0) { %>
+              <div class="f1-standings-empty py-4">
+                <p class="text-secondary mb-0 small">No championship data available yet.</p>
+              </div>
+            <% } else { %>
+              <div class="f1-dashboard-snapshot-table-wrap">
+                <table class="f1-results-table f1-standings-table f1-dashboard-snapshot-table">
+                  <thead>
+                    <tr>
+                      <th class="f1-col-num" scope="col">Pos</th>
+                      <th scope="col">Driver</th>
+                      <th class="f1-col-num" scope="col">Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% driverStandingsTop5.forEach(function(d) { %>
+                      <tr style="--team-colour: <%= d.teamColour %>">
+                        <td class="f1-col-num f1-standings-pos">
+                          <span class="<%= d.position === 1 ? 'f1-pos--first' : (d.position === 2 ? 'f1-pos--second' : (d.position === 3 ? 'f1-pos--third' : '')) %>">
+                            <%= d.position %>
+                          </span>
+                        </td>
+                        <td>
+                          <div class="f1-driver-cell">
+                            <% if (d.headshotUrl) { %>
+                              <img
+                                src="<%= d.headshotUrl %>"
+                                alt=""
+                                class="f1-standings-headshot"
+                                decoding="async"
+                                onerror="this.style.display='none'"
+                              />
+                            <% } %>
+                            <div>
+                              <a href="/drivers/<%= d.driverNumber %>" class="f1-driver-fullname f1-link">
+                                <%= d.fullName %>
+                              </a>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="f1-col-num f1-standings-pts"><strong><%= d.points %></strong></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        
+        <div class="col-12 col-lg-6">
+          <div class="f1-card f1-dashboard-snapshot-card h-100">
+            <div class="f1-card-header d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <h2 class="f1-card-title mb-0">Constructors&rsquo; Championship</h2>
+                <p class="f1-card-subtitle mb-0 mt-1">Top 5</p>
+              </div>
+              <a href="/standings" class="f1-dashboard-card-link">Full standings &rarr;</a>
+            </div>
+            <% if (teamStandingsTop5.length === 0) { %>
+              <div class="f1-standings-empty py-4">
+                <p class="text-secondary mb-0 small">No championship data available yet.</p>
+              </div>
+            <% } else { %>
+              <div class="f1-dashboard-snapshot-table-wrap">
+                <table class="f1-results-table f1-standings-table f1-dashboard-snapshot-table f1-dashboard-snapshot-table--teams">
+                  <thead>
+                    <tr>
+                      <th class="f1-col-num" scope="col">Pos</th>
+                      <th scope="col">Team</th>
+                      <th class="f1-col-num" scope="col">Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% teamStandingsTop5.forEach(function(t) { %>
+                      <tr>
+                        <td class="f1-col-num f1-standings-pos">
+                          <span class="<%= t.position === 1 ? 'f1-pos--first' : (t.position === 2 ? 'f1-pos--second' : (t.position === 3 ? 'f1-pos--third' : '')) %>">
+                            <%= t.position %>
+                          </span>
+                        </td>
+                        <td>
+                          <div class="f1-driver-team">
+                            <span class="f1-team-dot f1-team-dot--lg" style="background:<%= t.teamColour %>"></span>
+                            <span class="f1-driver-fullname"><%= t.teamName %></span>
+                          </div>
+                        </td>
+                        <td class="f1-col-num f1-standings-pts"><strong><%= t.points %></strong></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="/js/pages/home.js"></script>

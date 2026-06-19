@@ -1,0 +1,354 @@
+<%- include('../partials/page-hero', {
+  heroWidthClass: 'f1-compare-center',
+  eyebrow: `${year} Season`,
+  titleHtml: 'Driver <span class="f1-brand-accent">Comparison</span>',
+  lead: 'Head-to-head season stats, race weekend results, and telemetry overlays.',
+}) %>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <div class="f1-compare-center">
+
+    
+    <div class="f1-card mb-4">
+      <div class="f1-card-header">
+        <h2 class="f1-card-title mb-0">Select Drivers</h2>
+        <p class="f1-card-subtitle mb-0">Choose two drivers to compare their results and championship form</p>
+      </div>
+      <div class="f1-card-body">
+        <div class="f1-compare-picker-grid">
+          <label for="driver1Select" class="form-label f1-telemetry-label f1-compare-picker-label f1-compare-picker-label--1">Driver 1</label>
+          <label for="driver2Select" class="form-label f1-telemetry-label f1-compare-picker-label f1-compare-picker-label--2">Driver 2</label>
+
+          <select id="driver1Select" class="f1-session-select w-100 f1-compare-picker-select f1-compare-picker-select--1" aria-label="Select first driver">
+            <option value="">— Select driver —</option>
+            <% drivers.forEach(function (d) { %>
+              <option value="<%= d.driverNumber %>">#<%= d.driverNumber %> <%= d.fullName %> &middot; <%= d.teamName %></option>
+            <% }); %>
+          </select>
+
+          <div class="f1-compare-swap-cell">
+            <button
+              id="swapDriversBtn"
+              type="button"
+              class="btn btn-f1-outline btn-sm f1-compare-swap"
+              aria-label="Swap drivers"
+              title="Swap drivers"
+              disabled
+            >&#8644; Swap</button>
+          </div>
+
+          <select id="driver2Select" class="f1-session-select w-100 f1-compare-picker-select f1-compare-picker-select--2" aria-label="Select second driver">
+            <option value="">— Select driver —</option>
+            <% drivers.forEach(function (d) { %>
+              <option value="<%= d.driverNumber %>">#<%= d.driverNumber %> <%= d.fullName %> &middot; <%= d.teamName %></option>
+            <% }); %>
+          </select>
+
+          <div id="driver1Preview" class="f1-compare-preview f1-compare-picker-preview f1-compare-picker-preview--1" hidden></div>
+          <div id="driver2Preview" class="f1-compare-preview f1-compare-picker-preview f1-compare-picker-preview--2" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="compareEmpty" class="f1-state f1-compare-state">
+      <div class="f1-state-icon" aria-hidden="true">&#8644;</div>
+      <h3 class="mt-3 mb-1 fs-5">Select two drivers to begin</h3>
+      <p class="text-secondary mb-0">Choose drivers above to load season head-to-head statistics and charts.</p>
+    </div>
+
+    
+    <div id="compareLoading" class="f1-state f1-compare-state" hidden>
+      <div class="spinner-border f1-spinner" role="status">
+        <span class="visually-hidden">Loading comparison&hellip;</span>
+      </div>
+      <p class="mt-3 text-secondary mb-0">Fetching season data from OpenF1&hellip;</p>
+    </div>
+
+    
+    <div id="compareError" class="f1-state f1-compare-state" hidden>
+      <div class="f1-state-icon f1-state-icon--error" aria-hidden="true">!</div>
+      <h3 class="mt-3 mb-1 fs-5">Could not load comparison</h3>
+      <p id="compareErrorMsg" class="text-secondary mb-3 small"></p>
+      <button id="compareRetry" class="btn btn-f1-outline btn-sm">Retry</button>
+    </div>
+
+    
+    <div id="compareResults" hidden>
+
+      
+      <div class="f1-standings-tabs mb-4" role="tablist" aria-label="Comparison view">
+        <button
+          id="tab-season"
+          class="f1-standings-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-season"
+          data-panel="panel-season"
+        >Season Overview</button>
+        <button
+          id="tab-weekend"
+          class="f1-standings-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-weekend"
+          data-panel="panel-weekend"
+        >Race Weekend</button>
+        <button
+          id="tab-telemetry"
+          class="f1-standings-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-telemetry"
+          data-panel="panel-telemetry"
+        >Telemetry</button>
+      </div>
+
+      
+      <div id="panel-season" class="f1-compare-panel" role="tabpanel" aria-labelledby="tab-season">
+
+        
+        <div id="h2hBanner" class="f1-compare-h2h mb-4" aria-live="polite"></div>
+
+        
+        <section aria-label="Season statistics" class="mb-4">
+          <div class="f1-card">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Season Statistics</h2>
+              <p class="f1-card-subtitle mb-0">Side-by-side championship and head-to-head summary</p>
+            </div>
+            <div class="f1-card-body p-0">
+              <div class="table-responsive">
+                <table class="f1-compare-analytics-table mb-0" id="seasonStatsTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col" id="seasonCol1">Driver 1</th>
+                      <th scope="col" id="seasonCol2">Driver 2</th>
+                    </tr>
+                  </thead>
+                  <tbody id="seasonStatsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        
+        <section aria-label="Season charts" class="mb-4">
+          <div class="f1-card mb-4">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Race-by-Race Positions</h2>
+              <p class="f1-card-subtitle mb-0">Finishing position at each race and sprint (lower is better)</p>
+            </div>
+            <div class="f1-card-body">
+              <div class="f1-chart-wrap f1-chart-wrap--tall">
+                <canvas id="positionsChart" role="img" aria-label="Race positions chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="f1-card">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Points Accumulation</h2>
+              <p class="f1-card-subtitle mb-0">Cumulative championship points across the season</p>
+            </div>
+            <div class="f1-card-body">
+              <div class="f1-chart-wrap f1-chart-wrap--tall">
+                <canvas id="pointsChart" role="img" aria-label="Points accumulation chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      
+      <div id="panel-weekend" class="f1-compare-panel" role="tabpanel" aria-labelledby="tab-weekend" hidden>
+
+        <div class="f1-card mb-4">
+          <div class="f1-card-header">
+            <h2 class="f1-card-title mb-0">Select Session</h2>
+            <p class="f1-card-subtitle mb-0">Compare the two drivers within a specific race weekend session</p>
+          </div>
+          <div class="f1-card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="meetingSelect" class="form-label f1-telemetry-label">Race Weekend</label>
+                <% if (meetings.length === 0) { %>
+                  <p class="text-secondary mb-0 small">No completed race weekends found for <%= year %>.</p>
+                <% } else { %>
+                  <select id="meetingSelect" class="f1-session-select w-100" aria-label="Select race weekend">
+                    <option value="">— Select a weekend —</option>
+                    <% meetings.forEach(function (m) { %>
+                      <option value="<%= m.meetingKey %>">
+                        R<%= m.round %> — <%= m.meetingName %><% if (m.countryName) { %> (<%= m.countryName %>)<% } %>
+                      </option>
+                    <% }); %>
+                  </select>
+                <% } %>
+              </div>
+              <div class="col-12 col-md-6" id="compareSessionSection" hidden>
+                <label for="compareSessionSelect" class="form-label f1-telemetry-label">Session</label>
+                <select id="compareSessionSelect" class="f1-session-select w-100" aria-label="Select session">
+                  <option value="">— Select a session —</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="weekendPrompt" class="f1-state f1-compare-state-sm">
+          <div class="f1-state-icon" aria-hidden="true">&#9654;</div>
+          <p class="mt-3 text-secondary mb-0">Select a race weekend and session to compare results.</p>
+        </div>
+
+        <div id="weekendLoading" class="f1-state f1-compare-state-sm" hidden>
+          <div class="spinner-border spinner-border-sm f1-spinner" role="status">
+            <span class="visually-hidden">Loading session&hellip;</span>
+          </div>
+          <p class="mt-3 text-secondary mb-0">Loading session comparison&hellip;</p>
+        </div>
+
+        <div id="weekendError" class="f1-state f1-compare-state-sm" hidden>
+          <div class="f1-state-icon f1-state-icon--error" aria-hidden="true">!</div>
+          <p id="weekendErrorMsg" class="mt-3 text-secondary mb-0 small"></p>
+        </div>
+
+        <div id="weekendResults" hidden>
+          <p id="weekendContext" class="f1-telemetry-context text-secondary mb-4"></p>
+
+          <div class="f1-card">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Session Comparison</h2>
+              <p class="f1-card-subtitle mb-0" id="weekendTableSubtitle">Side-by-side session statistics</p>
+            </div>
+            <div class="f1-card-body p-0">
+              <div class="table-responsive">
+                <table class="f1-compare-analytics-table mb-0" id="weekendTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Statistic</th>
+                      <th scope="col" id="weekendCol1">Driver 1</th>
+                      <th scope="col" id="weekendCol2">Driver 2</th>
+                    </tr>
+                  </thead>
+                  <tbody id="weekendTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div id="panel-telemetry" class="f1-compare-panel" role="tabpanel" aria-labelledby="tab-telemetry" hidden>
+
+        <div class="f1-card mb-4">
+          <div class="f1-card-header">
+            <h2 class="f1-card-title mb-0">Select Session</h2>
+            <p class="f1-card-subtitle mb-0">Choose a race weekend and session for telemetry comparison</p>
+          </div>
+          <div class="f1-card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="telemetryMeetingSelect" class="form-label f1-telemetry-label">Race Weekend</label>
+                <% if (meetings.length === 0) { %>
+                  <p class="text-secondary mb-0 small">No completed race weekends found for <%= year %>.</p>
+                <% } else { %>
+                  <select id="telemetryMeetingSelect" class="f1-session-select w-100" aria-label="Select race weekend for telemetry">
+                    <option value="">— Select a weekend —</option>
+                    <% meetings.forEach(function (m) { %>
+                      <option value="<%= m.meetingKey %>">
+                        R<%= m.round %> — <%= m.meetingName %><% if (m.countryName) { %> (<%= m.countryName %>)<% } %>
+                      </option>
+                    <% }); %>
+                  </select>
+                <% } %>
+              </div>
+              <div class="col-12 col-md-6" id="telemetrySessionSection" hidden>
+                <label for="telemetrySessionSelect" class="form-label f1-telemetry-label">Session</label>
+                <select id="telemetrySessionSelect" class="f1-session-select w-100" aria-label="Select session for telemetry">
+                  <option value="">— Select a session —</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="telemetryPrompt" class="f1-state f1-compare-state-sm">
+          <div class="f1-state-icon" aria-hidden="true">&#9654;</div>
+          <p class="mt-3 text-secondary mb-0">Select a race weekend and session above to load telemetry comparison.</p>
+        </div>
+
+        <div id="telemetryLoading" class="f1-state f1-compare-state-sm" hidden>
+          <div class="spinner-border spinner-border-sm f1-spinner" role="status">
+            <span class="visually-hidden">Loading telemetry&hellip;</span>
+          </div>
+          <p class="mt-3 text-secondary mb-0">Loading telemetry for both drivers&hellip;</p>
+        </div>
+
+        <div id="telemetryError" class="f1-state f1-compare-state-sm" hidden>
+          <div class="f1-state-icon f1-state-icon--error" aria-hidden="true">!</div>
+          <p id="telemetryErrorMsg" class="mt-3 text-secondary mb-3 small"></p>
+          <button id="telemetryRetry" type="button" class="btn btn-f1-outline btn-sm">Retry</button>
+        </div>
+
+        <div id="telemetryResults" hidden>
+          <p id="telemetryContext" class="f1-telemetry-context text-secondary mb-4"></p>
+
+          <div class="f1-card mb-4">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Speed Trace</h2>
+              <p class="f1-card-subtitle mb-0" id="compareSpeedSub">Fastest lap speed comparison overlaid by lap progress</p>
+            </div>
+            <div class="f1-card-body">
+              <div class="f1-chart-wrap f1-chart-wrap--tall">
+                <canvas id="compareSpeedChart" role="img" aria-label="Speed trace comparison chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="f1-card mb-4">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Throttle &amp; Brake</h2>
+              <p class="f1-card-subtitle mb-0">Input traces overlaid by lap progress — solid lines for Driver 1, dashed for Driver 2</p>
+            </div>
+            <div class="f1-card-body">
+              <div class="f1-chart-wrap">
+                <canvas id="compareThrottleBrakeChart" role="img" aria-label="Throttle and brake comparison chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="f1-card">
+            <div class="f1-card-header">
+              <h2 class="f1-card-title mb-0">Lap Summary</h2>
+              <p class="f1-card-subtitle mb-0">Fastest lap breakdown with delta per metric (Driver 1 − Driver 2)</p>
+            </div>
+            <div class="f1-card-body p-0">
+              <div class="table-responsive">
+                <table class="f1-compare-analytics-table f1-compare-analytics-table--delta mb-0" id="lapSummaryTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Statistic</th>
+                      <th scope="col" id="lapSummaryCol1">Driver 1</th>
+                      <th scope="col" id="lapSummaryCol2">Driver 2</th>
+                      <th scope="col">Delta</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lapSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  window.F1_COMPARE = <%- JSON.stringify({ drivers: drivers, meetings: meetings, year: year }) %>;
+</script>
+<script src="/js/pages/compare.js"></script>

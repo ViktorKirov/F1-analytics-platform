@@ -1,0 +1,62 @@
+<%
+  const mods = typeof heroModifiers === 'string' ? heroModifiers.trim() : '';
+  const classes = ['f1-page-header', mods].filter(Boolean).join(' ');
+  const styleAttr = typeof heroTeamColour === 'string' && heroTeamColour
+    ? ` style="--team-colour: ${heroTeamColour}"`
+    : '';
+  const layout = typeof heroLayout === 'string' ? heroLayout : 'default';
+  const widthClass = typeof heroWidthClass === 'string' && heroWidthClass
+    ? heroWidthClass
+    : 'f1-page-center';
+  const isEntity = layout === 'entity';
+  const containerClass = isEntity
+    ? 'container-fluid px-3 px-lg-4 f1-entity-hero-shell position-relative'
+    : 'container-fluid px-3 px-lg-4 py-4 position-relative';
+%>
+<section class="<%= classes %>"<%- styleAttr %>>
+  <% if (typeof heroWatermark !== 'undefined' && heroWatermark != null && heroWatermark !== '') { %>
+    <span class="f1-page-hero-watermark" aria-hidden="true"><%= heroWatermark %></span>
+  <% } %>
+  <div class="<%= containerClass %>">
+    <div class="<%= widthClass %>">
+      <% if (typeof backHref === 'string' && backHref) { %>
+        <a href="<%= backHref %>" class="f1-btn-back f1-entity-hero-back">
+          <span aria-hidden="true">&larr;</span> <%= typeof backLabel === 'string' ? backLabel : 'Back' %>
+        </a>
+      <% } %>
+
+      <% if (layout === 'entity') { %>
+        <div class="f1-entity-hero-body">
+          <div class="row align-items-center gy-3">
+            <div class="col-12 <%= typeof entityExtensionPartial === 'string' ? 'col-lg-7 order-2 order-lg-1' : '' %>">
+              <% if (typeof eyebrow === 'string' && eyebrow) { %><span class="f1-eyebrow"><%- eyebrow %></span><% } %>
+              <h1 class="f1-hero-title fs-1 mb-0 mt-1"><%- titleHtml %></h1>
+              <% if (typeof lead === 'string' && lead) { %><p class="f1-hero-lead mb-0"><%- lead %></p><% } %>
+              <% if (typeof heroMetaRow === 'string' && heroMetaRow) { %>
+                <div class="f1-page-hero-meta mt-3"><%- heroMetaRow %></div>
+              <% } %>
+            </div>
+            <% if (typeof entityExtensionPartial === 'string' && entityExtensionPartial) { %>
+              <div class="col-12 col-lg-5 order-1 order-lg-2">
+                <%- include('./' + entityExtensionPartial) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } else if (layout === 'meta') { %>
+        <div class="f1-page-hero-meta-row">
+          <div>
+            <% if (typeof eyebrow === 'string' && eyebrow) { %><span class="f1-eyebrow"><%- eyebrow %></span><% } %>
+            <h1 class="f1-hero-title fs-1 mb-0 mt-1"><%- titleHtml %></h1>
+            <% if (typeof lead === 'string' && lead) { %><p class="f1-hero-lead mb-0"><%- lead %></p><% } %>
+          </div>
+          <% if (typeof heroMetaHtml === 'string' && heroMetaHtml) { %><%- heroMetaHtml %><% } %>
+        </div>
+      <% } else { %>
+        <% if (typeof eyebrow === 'string' && eyebrow) { %><span class="f1-eyebrow"><%- eyebrow %></span><% } %>
+        <h1 class="f1-hero-title fs-1 mb-0 mt-1"><%- titleHtml %></h1>
+        <% if (typeof lead === 'string' && lead) { %><p class="f1-hero-lead mb-0"><%- lead %></p><% } %>
+      <% } %>
+    </div>
+  </div>
+</section>
