@@ -18,12 +18,19 @@ let slotChain = Promise.resolve();
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function resetRateLimiterForTests() {
+  lastSlotAt = 0;
+  slotChain = Promise.resolve();
+}
+
 function acquireSlot() {
-  slotChain = slotChain.then(async () => {
-    const wait = Math.max(0, lastSlotAt + MIN_REQUEST_INTERVAL_MS - Date.now());
-    if (wait > 0) await sleep(wait);
-    lastSlotAt = Date.now();
-  });
+  slotChain = slotChain
+    .then(async () => {
+      const wait = Math.max(0, lastSlotAt + MIN_REQUEST_INTERVAL_MS - Date.now());
+      if (wait > 0) await sleep(wait);
+      lastSlotAt = Date.now();
+    })
+    .catch(() => {});
   return slotChain;
 }
 
@@ -71,4 +78,4 @@ async function getJson(url, { timeout = 10000, retriesOn429 = 4 } = {}) {
   }
 }
 
-module.exports = { getJson, HttpError };
+module.exports = { getJson, HttpError, resetRateLimiterForTests };

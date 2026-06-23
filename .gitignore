@@ -34,3 +34,5 @@ desktop.ini
 # Build output (reserved for future phases)
 dist/
 build/
+
+_local/
